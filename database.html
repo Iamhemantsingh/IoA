@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior: smooth;">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Academic Database Portal – Institute of Archaeology, ASI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin:0; padding:0; }
+      body { overscroll-behavior:none; }
+      main>:first-child { margin-top:0!important; }
+      main>:last-child { margin-bottom:0!important; }
+    }
+    ::-webkit-scrollbar { display:none; }
+    .nav-tab-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #55433e;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+    }
+    .nav-tab-item:hover {
+      color: #6e2510;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-color: rgba(140, 59, 36, 0.35);
+      box-shadow: 0 0 16px rgba(140, 59, 36, 0.25), 0 0 4px rgba(140, 59, 36, 0.15);
+      transform: translateY(-1px);
+    }
+    .nav-tab-item.active {
+      background-color: #8c3b24;
+      color: #ffffff;
+      border-color: #8c3b24;
+      box-shadow: 0 2px 10px rgba(140, 59, 36, 0.35);
+    }
+    .db-tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 0.75rem 0.75rem 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #55433e;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background-color: #f7f3ee;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .db-tab-btn:hover {
+      color: #6e2510;
+      background-color: #ffffff;
+    }
+    .db-tab-btn.active {
+      color: #6e2510;
+      background-color: #ffffff;
+      border-color: #dbc1ba;
+      border-bottom-color: #ffffff;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.03);
+    }
+    .col-filter-input {
+      width: 100%;
+      min-width: 110px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      font-weight: normal;
+      color: #1c1c19;
+      background-color: #ffffff;
+      border: 1px solid #dbc1ba;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .col-filter-input:focus {
+      border-color: #8c3b24;
+      box-shadow: 0 0 0 2px rgba(140, 59, 36, 0.15);
+    }
+    html.font-size-decrease { font-size: 87.5% !important; }
+    html.font-size-increase { font-size: 112.5% !important; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS Library for Client-Side Excel Parsing -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/auth-header.js" defer></script>
+  <script src="/assets/js/accessibility.js" defer></script>
+  <script src="/assets/js/rti-modal.js" defer></script>
+  <script src="/assets/js/site-search.js" defer></script>
+  <script src="/assets/js/mobile-nav.js" defer></script>
+  <script id="tailwind-config">
+    tailwind.config={
+      darkMode:"class",
+      theme:{
+        extend:{
+          colors:{
+            "inverse-primary":"#ffb5a0","outline":"#88726c","surface":"#fdf9f4","secondary":"#655d59",
+            "on-primary-fixed":"#3b0900","primary-fixed":"#ffdbd1","on-primary":"#ffffff","secondary-container":"#ece0db",
+            "tertiary":"#593400","surface-dim":"#ddd9d5","on-surface":"#1c1c19","secondary-fixed-dim":"#cfc4bf",
+            "primary-container":"#8c3b24","on-secondary-fixed-variant":"#4d4542","error-container":"#ffdad6",
+            "on-error":"#ffffff","on-error-container":"#93000a","tertiary-fixed-dim":"#fbba6f","inverse-surface":"#31302d",
+            "on-secondary-container":"#6b635f","surface-tint":"#99452d","on-primary-fixed-variant":"#7b2e18",
+            "background":"#fdf9f4","surface-bright":"#fdf9f4","tertiary-container":"#784904","on-secondary":"#ffffff",
+            "surface-container-high":"#ebe8e3","surface-container-highest":"#e6e2dd","on-tertiary-container":"#fdbb70",
+            "primary":"#6e2510","tertiary-fixed":"#ffddba","secondary-fixed":"#ece0db","inverse-on-surface":"#f4f0eb",
+            "on-tertiary-fixed-variant":"#673d00","on-tertiary":"#ffffff","surface-container-low":"#f7f3ee",
+            "primary-fixed-dim":"#ffb5a0","surface-container":"#f1ede8","on-primary-container":"#ffb7a4",
+            "on-background":"#1c1c19","surface-container-lowest":"#ffffff","outline-variant":"#dbc1ba",
+            "on-surface-variant":"#55433e","on-secondary-fixed":"#201a18","error":"#ba1a1a","surface-variant":"#e6e2dd",
+            "on-tertiary-fixed":"#2b1700"
+          },
+          borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+          spacing:{
+            "gutter-desktop":"2rem","space-3xl":"4rem","space-4xl":"6rem","space-xs":"0.5rem","space-2xl":"3rem",
+            "container-max":"1280px","space-xxs":"0.25rem","margin-mobile":"1rem","space-lg":"1.5rem",
+            "margin-tablet":"2rem","gutter-mobile":"1rem","gutter-tablet":"1.5rem","space-xl":"2rem",
+            "space-sm":"0.75rem","space-md":"1rem","margin-desktop":"3rem"
+          },
+          fontFamily:{
+            "title-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],
+            "display-hero-mobile":["Noto Serif"],"headline-sm":["Noto Serif"],"display-hero":["Noto Serif"],
+            "headline-md":["Noto Serif"],"label-md":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],
+            "body-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-lg":["Noto Serif"],
+            "title-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Noto Serif"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 w-full z-50 bg-surface shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <!-- Top Sovereign Bar -->
+    <div class="bg-inverse-surface text-inverse-on-surface">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop h-10 flex items-center justify-between text-body-sm">
+        <div class="flex items-center gap-space-md">
+          <span class="font-label-md text-label-md tracking-wider uppercase opacity-90">भारत सरकार | Government of India</span>
+          <span class="hidden sm:inline-block opacity-40">|</span>
+          <span class="hidden sm:inline-block font-label-md text-label-md opacity-90">संस्कृति मंत्रालय | Ministry of Culture</span>
+        </div>
+        <div class="flex items-center gap-space-sm sm:gap-space-md">
+          <div class="hidden md:flex items-center gap-space-xs font-label-sm text-label-sm">
+            <button data-font-size="decrease" aria-label="Decrease font size" class="px-space-xs py-space-xxs hover:bg-surface/20 rounded transition-colors" type="button">A-</button>
+            <button data-font-size="reset" aria-label="Reset font size" class="px-space-xs py-space-xxs hover:bg-surface/20 rounded transition-colors font-bold" type="button">A</button>
+            <button data-font-size="increase" aria-label="Increase font size" class="px-space-xs py-space-xxs hover:bg-surface/20 rounded transition-colors" type="button">A+</button>
+          </div>
+          <span class="hidden md:inline-block opacity-40">|</span>
+          <div class="flex items-center gap-space-xxs font-label-sm text-label-sm">
+            <a class="px-space-xs py-space-xxs text-inverse-on-surface hover:text-on-primary-container transition-colors" href="hi/index.html">हिन्दी</a>
+          </div>
+          <span class="hidden sm:inline-block opacity-40">|</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2.5 text-[#cfc4bf] text-[16px] pointer-events-none">search</span>
+            <input class="bg-white/10 border border-white/20 pl-8 pr-3 py-1 text-xs text-inverse-on-surface placeholder:text-inverse-on-surface/60 rounded-md focus:outline-none focus:bg-white/20 focus:border-white/40 w-40 sm:w-56 transition-all" placeholder="Search..." type="search">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Institute Identity Bar -->
+    <div class="bg-surface-container-low border-b border-[#dbc1ba]/20">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop py-space-sm flex items-center justify-between gap-space-md">
+        <a href="index.html" class="flex items-center gap-space-md lg:gap-space-lg">
+          <img alt="Institute of Archaeology Logo" class="w-auto object-contain h-14" src="/assets/images/ioa-logo.svg">
+          <div class="flex flex-col justify-center">
+            <span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight">Institute of Archaeology, Pt. Deendayal Upadhyaya Campus</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">Archaeological Survey of India • Knowledge Park II, Greater Noida</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.05)] border-b border-[#dbc1ba]/30">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop h-14 flex items-center justify-between">
+        <nav class="hidden lg:flex items-center gap-1 xl:gap-2 h-full py-1">
+          <a href="index.html#about-institute" class="nav-tab-item">About Us</a>
+          <a href="index.html#courses-offered" class="nav-tab-item">Academic Programmes</a>
+          <a href="docs.html?category=research-excavation" class="nav-tab-item">Research &amp; Excavations</a>
+          <a href="gallery.html" class="nav-tab-item">Gallery</a>
+          <a href="coming-soon.html?page=Student+Portal" class="nav-tab-item">Student Portal</a>
+          <a href="docs.html?category=admissions" class="nav-tab-item">Admissions</a>
+          <a href="docs.html?category=notifications-tenders" class="nav-tab-item">Notifications &amp; Tenders</a>
+          <a href="whos-who.html" class="nav-tab-item">Who's Who</a>
+          <a href="index.html#contact-section" class="nav-tab-item">Contact</a>
+        </nav>
+        <div class="lg:hidden flex items-center justify-between w-full">
+          <span class="font-label-md text-primary font-bold">Academic Database</span>
+          <button aria-label="Open navigation menu" class="flex items-center justify-center p-space-xs text-on-surface-variant hover:text-on-surface" type="button">
+            <span class="material-symbols-outlined text-[24px]">menu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="w-full pt-44 bg-surface min-h-[calc(100vh-200px)] pb-12">
+    <!-- Breadcrumb Bar -->
+    <div class="w-full bg-surface-container-low border-b border-[#dbc1ba]/30 py-space-xs">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop flex items-center justify-between text-body-sm">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-space-xxs text-secondary font-label-sm">
+          <a href="index.html" class="hover:text-primary transition-colors flex items-center gap-space-xxs">
+            <span class="material-symbols-outlined text-[16px]">home</span>Home
+          </a>
+          <span>/</span>
+          <span class="hover:text-primary">Academic Portal</span>
+          <span>/</span>
+          <span class="text-primary font-bold">Academic Database Portal</span>
+        </nav>
+        <div class="hidden sm:flex items-center gap-space-xs text-secondary font-label-sm">
+          <span class="material-symbols-outlined text-[16px] text-[#8c3b24]">school</span>
+          <span id="academic-session-label">Academic Portal Active</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Section -->
+    <section class="w-full py-space-md">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline-lg text-2xl sm:text-3xl text-primary font-bold">Excel-Driven Academic Database</h1>
+            <p class="font-body-sm text-secondary mt-1">
+              Search, filter, and inspect institutional academic records parsed dynamically from source Excel workbooks.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <!-- Hidden file input for Excel upload -->
+            <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="hidden">
+            <button id="btn-upload-excel" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-[#dbc1ba] text-primary hover:bg-surface-container-low flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span>
+              <span>Upload / Preview Excel (.xlsx)</span>
+            </button>
+            <button id="btn-download-excel" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#6e2510] hover:bg-[#8c3b24] text-white flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              <span>Download Source Excel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Database Workspace -->
+    <section class="w-full">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop">
+
+        <!-- 4 Sub-Navigation Tabs Bar -->
+        <div class="flex items-center gap-1.5 border-b border-[#dbc1ba] overflow-x-auto">
+          <button class="db-tab-btn active" data-tab="students" id="tab-btn-students">
+            <span class="material-symbols-outlined text-[18px]">school</span>
+            <span>Students Database</span>
+          </button>
+          <button class="db-tab-btn" data-tab="trainees" id="tab-btn-trainees">
+            <span class="material-symbols-outlined text-[18px]">engineering</span>
+            <span>Trainees Database</span>
+          </button>
+          <button class="db-tab-btn" data-tab="teachers" id="tab-btn-teachers">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+            <span>Teachers Database</span>
+          </button>
+          <button class="db-tab-btn" data-tab="study-material" id="tab-btn-study-material">
+            <span class="material-symbols-outlined text-[18px]">menu_book</span>
+            <span>Study Material Database</span>
+          </button>
+        </div>
+
+        <!-- Filter Control Bar -->
+        <div class="bg-white p-4 border-x border-[#dbc1ba]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#dbc1ba]/30">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-secondary uppercase tracking-wider" id="active-tab-title">Students Registry</span>
+            <span class="text-xs bg-surface-container-low px-2.5 py-1 rounded-full text-primary font-bold border border-[#dbc1ba]/50" id="record-counter">
+              Loading records...
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-clear-filters" class="px-3 py-1.5 text-xs font-semibold rounded bg-[#fdf9f4] border border-[#dbc1ba] hover:bg-[#f1ede8] text-secondary hover:text-primary flex items-center gap-1 transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">filter_alt_off</span>
+              <span>Clear All Filters</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Display Area -->
+        <div id="table-scroll-wrapper" class="bg-white border border-t-0 border-[#dbc1ba]/60 rounded-b-2xl shadow-sm overflow-x-auto min-h-[350px]">
+          <div id="table-loading-spinner" class="py-20 text-center text-secondary space-y-2">
+            <span class="material-symbols-outlined text-[44px] text-primary animate-spin">sync</span>
+            <p class="text-sm font-semibold text-primary">Parsing Excel Worksheet...</p>
+            <p class="text-xs text-secondary">Fetching data from server source</p>
+          </div>
+          <div id="table-content-area" class="hidden">
+            <table id="dynamic-excel-table" class="w-full text-left text-xs sm:text-sm">
+              <thead id="table-header-el" class="bg-[#f1ede8] text-secondary font-bold uppercase tracking-wider border-b border-[#dbc1ba]">
+                <!-- Injected Header with Per-Column Filter Input -->
+              </thead>
+              <tbody id="table-body-el" class="divide-y divide-[#dbc1ba]/30 text-on-surface">
+                <!-- Injected Rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sheet Info Card -->
+        <div class="mt-4 p-4 bg-surface-container-low rounded-xl border border-[#dbc1ba]/40 text-xs text-secondary flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-[#8c3b24]">table_view</span>
+            <span>Real-time per-column multi-filter active. Type in any column input to perform instant compound filtering.</span>
+          </div>
+          <span class="text-[11px] opacity-75 hidden md:inline">Powered by SheetJS (.xlsx Engine)</span>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-inverse-surface text-inverse-on-surface py-6 text-xs">
+    <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop text-center text-inverse-on-surface/80">
+      &copy; 2026 Archaeological Survey of India (ASI), Ministry of Culture, Government of India. All Rights Reserved.
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      // 1. Wait for Auth
+      function waitForAuth() {
+        return new Promise(resolve => {
+          const check = () => {
+            if (window.IoAAuth && typeof window.IoAAuth.getCurrentUser === 'function') {
+              resolve(window.IoAAuth);
+            } else {
+              setTimeout(check, 60);
+            }
+          };
+          check();
+        });
+      }
+
+      const auth = await waitForAuth();
+
+      // 2. Route Protection: academic and main_admin only
+      if (!auth.isLoggedIn()) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const currentUser = auth.getCurrentUser();
+      if (currentUser.role !== 'academic' && currentUser.role !== 'main_admin') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const sessionLabel = document.getElementById('academic-session-label');
+      if (sessionLabel) {
+        sessionLabel.textContent = `${currentUser.name} (${currentUser.role === 'main_admin' ? 'Primary Admin' : 'Academic'})`;
+      }
+
+      // 3. Tab Configuration
+      const TAB_CONFIG = {
+        'students': {
+          title: 'Students Database Registry',
+          file: '/assets/docs/database/students.xlsx',
+          filename: 'students.xlsx'
+        },
+        'trainees': {
+          title: 'ASI Trainees Database Registry',
+          file: '/assets/docs/database/trainees.xlsx',
+          filename: 'trainees.xlsx'
+        },
+        'teachers': {
+          title: 'Faculty & Instructors Database',
+          file: '/assets/docs/database/teachers.xlsx',
+          filename: 'teachers.xlsx'
+        },
+        'study-material': {
+          title: 'Study Material & Academic Repository',
+          file: '/assets/docs/database/study-material.xlsx',
+          filename: 'study-material.xlsx'
+        }
+      };
+
+      let currentTab = 'students';
+      let currentHeaders = [];
+      let currentRows = [];
+      let activeFilters = {};
+
+      const loadingEl = document.getElementById('table-loading-spinner');
+      const contentEl = document.getElementById('table-content-area');
+      const theadEl = document.getElementById('table-header-el');
+      const tbodyEl = document.getElementById('table-body-el');
+      const tabTitleEl = document.getElementById('active-tab-title');
+      const counterEl = document.getElementById('record-counter');
+      const clearFiltersBtn = document.getElementById('btn-clear-filters');
+      const downloadBtn = document.getElementById('btn-download-excel');
+      const uploadBtn = document.getElementById('btn-upload-excel');
+      const fileInput = document.getElementById('excel-file-input');
+
+      // 4. Load Excel Sheet
+      async function loadExcelForTab(tabKey) {
+        currentTab = tabKey;
+        activeFilters = {};
+        const config = TAB_CONFIG[tabKey];
+        tabTitleEl.textContent = config.title;
+
+        // UI Tabs
+        document.querySelectorAll('.db-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabKey);
+        });
+
+        loadingEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        counterEl.textContent = 'Loading...';
+
+        try {
+          const resp = await fetch(config.file + '?t=' + Date.now());
+          if (!resp.ok) throw new Error(`HTTP Error: ${resp.status}`);
+          const arrayBuf = await resp.arrayBuffer();
+          parseAndDisplayExcel(arrayBuf);
+        } catch (err) {
+          console.error('Error fetching Excel file:', err);
+          loadingEl.innerHTML = `
+            <div class="text-[#ba1a1a] space-y-1 py-10">
+              <span class="material-symbols-outlined text-[44px]">error</span>
+              <p class="font-bold text-sm">Failed to load workbook (${config.filename})</p>
+              <p class="text-xs text-secondary">${err.message}</p>
+            </div>
+          `;
+        }
+      }
+
+      function parseAndDisplayExcel(buffer) {
+        if (!window.XLSX) {
+          loadingEl.innerHTML = '<p class="text-error">SheetJS library not loaded.</p>';
+          return;
+        }
+
+        const wb = XLSX.read(buffer, { type: 'array' });
+        const firstSheetName = wb.SheetNames[0];
+        const sheet = wb.Sheets[firstSheetName];
+        const rawJson = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+        if (!rawJson || rawJson.length === 0) {
+          loadingEl.innerHTML = '<p class="py-10 text-secondary">The selected Excel sheet contains no records.</p>';
+          return;
+        }
+
+        currentHeaders = rawJson[0] || [];
+        currentRows = rawJson.slice(1).filter(row => row.some(cell => cell !== undefined && cell !== ''));
+
+        renderTableHeader();
+        renderTableRows();
+
+        loadingEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+      }
+
+      // 5. Render Header with Search Input per Column
+      function renderTableHeader() {
+        // Row 1: Titles
+        let titleRowHtml = '<tr>';
+        currentHeaders.forEach((h, colIndex) => {
+          titleRowHtml += `
+            <th class="px-4 py-3 text-left font-bold text-[#6e2510] whitespace-nowrap">
+              ${h || ('Column ' + (colIndex + 1))}
+            </th>
+          `;
+        });
+        titleRowHtml += '</tr>';
+
+        // Row 2: Search Input Box for each column
+        let filterRowHtml = '<tr class="bg-[#ebe8e3] border-b border-[#dbc1ba]">';
+        currentHeaders.forEach((_, colIndex) => {
+          filterRowHtml += `
+            <th class="px-3 py-1.5">
+              <div class="relative flex items-center">
+                <input type="text" data-col-index="${colIndex}" placeholder="Search..."
+                  class="col-filter-input" value="${activeFilters[colIndex] || ''}">
+              </div>
+            </th>
+          `;
+        });
+        filterRowHtml += '</tr>';
+
+        theadEl.innerHTML = titleRowHtml + filterRowHtml;
+
+        // Attach input listeners
+        theadEl.querySelectorAll('.col-filter-input').forEach(input => {
+          input.addEventListener('input', function(e) {
+            const col = e.target.dataset.colIndex;
+            const val = e.target.value.trim().toLowerCase();
+            if (val) {
+              activeFilters[col] = val;
+            } else {
+              delete activeFilters[col];
+            }
+            renderTableRows();
+          });
+        });
+      }
+
+      // 6. Render Rows with Filter Applied
+      function renderTableRows() {
+        const filterKeys = Object.keys(activeFilters);
+
+        const filteredRows = currentRows.filter(row => {
+          if (filterKeys.length === 0) return true;
+          return filterKeys.every(colIndex => {
+            const targetFilter = activeFilters[colIndex];
+            const cellValue = String(row[colIndex] ?? '').toLowerCase();
+            return cellValue.includes(targetFilter);
+          });
+        });
+
+        counterEl.textContent = `Showing ${filteredRows.length} of ${currentRows.length} records`;
+
+        if (filteredRows.length === 0) {
+          tbodyEl.innerHTML = `
+            <tr>
+              <td colspan="${currentHeaders.length}" class="px-6 py-12 text-center text-secondary text-xs">
+                No matching records found for the applied column filter(s).
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbodyEl.innerHTML = filteredRows.map((row, rIdx) => {
+          const isEven = rIdx % 2 === 0;
+          return `
+            <tr class="${isEven ? 'bg-white' : 'bg-[#fdf9f4]/60'} hover:bg-[#f7f3ee] transition-colors">
+              ${currentHeaders.map((_, colIndex) => {
+                let cell = row[colIndex] ?? '';
+                // Format links if document or email
+                let cellHtml = String(cell);
+                if (cellHtml.startsWith('/') || cellHtml.startsWith('http')) {
+                  cellHtml = `<a href="${cellHtml}" target="_blank" class="text-primary hover:underline font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">open_in_new</span>Open File</a>`;
+                } else if (cellHtml.includes('@') && !cellHtml.includes(' ')) {
+                  cellHtml = `<a href="mailto:${cellHtml}" class="text-primary hover:underline">${cellHtml}</a>`;
+                }
+                return `<td class="px-4 py-2.5 whitespace-nowrap text-xs sm:text-sm">${cellHtml}</td>`;
+              }).join('')}
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 7. Tab Switching
+      document.querySelectorAll('.db-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          if (tab !== currentTab) {
+            loadExcelForTab(tab);
+          }
+        });
+      });
+
+      // 8. Clear Filters
+      clearFiltersBtn.addEventListener('click', () => {
+        activeFilters = {};
+        theadEl.querySelectorAll('.col-filter-input').forEach(inp => inp.value = '');
+        renderTableRows();
+      });
+
+      // 9. Download Current Source Excel
+      downloadBtn.addEventListener('click', () => {
+        const config = TAB_CONFIG[currentTab];
+        const a = document.createElement('a');
+        a.href = config.file;
+        a.download = config.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      // 10. Upload / Preview Updated Excel
+      uploadBtn.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        tabTitleEl.textContent = `Preview: ${file.name}`;
+        loadingEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const data = new Uint8Array(evt.target.result);
+          parseAndDisplayExcel(data);
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      // Load initial tab
+      loadExcelForTab('students');
+    });
+  </script>
+</body>
+</html>

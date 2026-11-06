@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior: smooth;">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>User Management &amp; Access Control – Institute of Archaeology, ASI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin:0; padding:0; }
+      body { overscroll-behavior:none; }
+      main>:first-child { margin-top:0!important; }
+      main>:last-child { margin-bottom:0!important; }
+    }
+    ::-webkit-scrollbar { display:none; }
+    .nav-tab-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #55433e;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+    }
+    .nav-tab-item:hover {
+      color: #6e2510;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-color: rgba(140, 59, 36, 0.35);
+      box-shadow: 0 0 16px rgba(140, 59, 36, 0.25), 0 0 4px rgba(140, 59, 36, 0.15);
+      transform: translateY(-1px);
+    }
+    .nav-tab-item.active {
+      background-color: #8c3b24;
+      color: #ffffff;
+      border-color: #8c3b24;
+      box-shadow: 0 2px 10px rgba(140, 59, 36, 0.35);
+    }
+    html.font-size-decrease { font-size: 87.5% !important; }
+    html.font-size-increase { font-size: 112.5% !important; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/auth-header.js" defer></script>
+  <script src="/assets/js/accessibility.js" defer></script>
+  <script src="/assets/js/rti-modal.js" defer></script>
+  <script src="/assets/js/site-search.js" defer></script>
+  <script src="/assets/js/mobile-nav.js" defer></script>
+  <script id="tailwind-config">
+    tailwind.config={
+      darkMode:"class",
+      theme:{
+        extend:{
+          colors:{
+            "inverse-primary":"#ffb5a0","outline":"#88726c","surface":"#fdf9f4","secondary":"#655d59",
+            "on-primary-fixed":"#3b0900","primary-fixed":"#ffdbd1","on-primary":"#ffffff","secondary-container":"#ece0db",
+            "tertiary":"#593400","surface-dim":"#ddd9d5","on-surface":"#1c1c19","secondary-fixed-dim":"#cfc4bf",
+            "primary-container":"#8c3b24","on-secondary-fixed-variant":"#4d4542","error-container":"#ffdad6",
+            "on-error":"#ffffff","on-error-container":"#93000a","tertiary-fixed-dim":"#fbba6f","inverse-surface":"#31302d",
+            "on-secondary-container":"#6b635f","surface-tint":"#99452d","on-primary-fixed-variant":"#7b2e18",
+            "background":"#fdf9f4","surface-bright":"#fdf9f4","tertiary-container":"#784904","on-secondary":"#ffffff",
+            "surface-container-high":"#ebe8e3","surface-container-highest":"#e6e2dd","on-tertiary-container":"#fdbb70",
+            "primary":"#6e2510","tertiary-fixed":"#ffddba","secondary-fixed":"#ece0db","inverse-on-surface":"#f4f0eb",
+            "on-tertiary-fixed-variant":"#673d00","on-tertiary":"#ffffff","surface-container-low":"#f7f3ee",
+            "primary-fixed-dim":"#ffb5a0","surface-container":"#f1ede8","on-primary-container":"#ffb7a4",
+            "on-background":"#1c1c19","surface-container-lowest":"#ffffff","outline-variant":"#dbc1ba",
+            "on-surface-variant":"#55433e","on-secondary-fixed":"#201a18","error":"#ba1a1a","surface-variant":"#e6e2dd",
+            "on-tertiary-fixed":"#2b1700"
+          },
+          borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+          spacing:{
+            "gutter-desktop":"2rem","space-3xl":"4rem","space-4xl":"6rem","space-xs":"0.5rem","space-2xl":"3rem",
+            "container-max":"1280px","space-xxs":"0.25rem","margin-mobile":"1rem","space-lg":"1.5rem",
+            "margin-tablet":"2rem","gutter-mobile":"1rem","gutter-tablet":"1.5rem","space-xl":"2rem",
+            "space-sm":"0.75rem","space-md":"1rem","margin-desktop":"3rem"
+          },
+          fontFamily:{
+            "title-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],
+            "display-hero-mobile":["Noto Serif"],"headline-sm":["Noto Serif"],"display-hero":["Noto Serif"],
+            "headline-md":["Noto Serif"],"label-md":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],
+            "body-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-lg":["Noto Serif"],
+            "title-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Noto Serif"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 w-full z-50 bg-surface shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <!-- Top Sovereign Bar -->
+    <div class="bg-inverse-surface text-inverse-on-surface">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop h-10 flex items-center justify-between text-body-sm">
+        <div class="flex items-center gap-space-md">
+          <span class="font-label-md text-label-md tracking-wider uppercase opacity-90">भारत सरकार | Government of India</span>
+          <span class="hidden sm:inline-block opacity-40">|</span>
+          <span class="hidden sm:inline-block font-label-md text-label-md opacity-90">संस्कृति मंत्रालय | Ministry of Culture</span>
+        </div>
+        <div class="flex items-center gap-space-sm sm:gap-space-md">
+          <div class="hidden md:flex items-center gap-space-xs font-label-sm text-label-sm">
+            <button data-font-size="decrease" aria-label="Decrease font size" class="px-space-xs py-space-xxs hover:bg-surface/20 rounded transition-colors" type="button">A-</button>
+            <button data-font-size="reset" aria-label="Reset font size" class="px-space-xs py-space-xxs hover:bg-surface/20 rounded transition-colors font-bold" type="button">A</button>
+            <button data-font-size="increase" aria-label="Increase font size" class="px-space-xs py-space-xxs hover:bg-surface/20 rounded transition-colors" type="button">A+</button>
+          </div>
+          <span class="hidden md:inline-block opacity-40">|</span>
+          <div class="flex items-center gap-space-xxs font-label-sm text-label-sm">
+            <a class="px-space-xs py-space-xxs text-inverse-on-surface hover:text-on-primary-container transition-colors" href="hi/index.html">हिन्दी</a>
+          </div>
+          <span class="hidden sm:inline-block opacity-40">|</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2.5 text-[#cfc4bf] text-[16px] pointer-events-none">search</span>
+            <input class="bg-white/10 border border-white/20 pl-8 pr-3 py-1 text-xs text-inverse-on-surface placeholder:text-inverse-on-surface/60 rounded-md focus:outline-none focus:bg-white/20 focus:border-white/40 w-40 sm:w-56 transition-all" placeholder="Search..." type="search">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Institute Identity Bar -->
+    <div class="bg-surface-container-low border-b border-[#dbc1ba]/20">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop py-space-sm flex items-center justify-between gap-space-md">
+        <a href="index.html" class="flex items-center gap-space-md lg:gap-space-lg">
+          <img alt="Institute of Archaeology Logo" class="w-auto object-contain h-14" src="/assets/images/ioa-logo.svg">
+          <div class="flex flex-col justify-center">
+            <span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight">Institute of Archaeology, Pt. Deendayal Upadhyaya Campus</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">Archaeological Survey of India • Knowledge Park II, Greater Noida</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.05)] border-b border-[#dbc1ba]/30">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop h-14 flex items-center justify-between">
+        <nav class="hidden lg:flex items-center gap-1 xl:gap-2 h-full py-1">
+          <a href="index.html#about-institute" class="nav-tab-item">About Us</a>
+          <a href="index.html#courses-offered" class="nav-tab-item">Academic Programmes</a>
+          <a href="docs.html?category=research-excavation" class="nav-tab-item">Research &amp; Excavations</a>
+          <a href="gallery.html" class="nav-tab-item">Gallery</a>
+          <a href="coming-soon.html?page=Student+Portal" class="nav-tab-item">Student Portal</a>
+          <a href="docs.html?category=admissions" class="nav-tab-item">Admissions</a>
+          <a href="docs.html?category=notifications-tenders" class="nav-tab-item">Notifications &amp; Tenders</a>
+          <a href="whos-who.html" class="nav-tab-item">Who's Who</a>
+          <a href="index.html#contact-section" class="nav-tab-item">Contact</a>
+        </nav>
+        <div class="lg:hidden flex items-center justify-between w-full">
+          <span class="font-label-md text-primary font-bold">User Management</span>
+          <button aria-label="Open navigation menu" class="flex items-center justify-center p-space-xs text-on-surface-variant hover:text-on-surface" type="button">
+            <span class="material-symbols-outlined text-[24px]">menu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="w-full pt-44 bg-surface min-h-[calc(100vh-200px)] pb-12">
+    <!-- Breadcrumb Bar -->
+    <div class="w-full bg-surface-container-low border-b border-[#dbc1ba]/30 py-space-xs">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop flex items-center justify-between text-body-sm">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-space-xxs text-secondary font-label-sm">
+          <a href="index.html" class="hover:text-primary transition-colors flex items-center gap-space-xxs">
+            <span class="material-symbols-outlined text-[16px]">home</span>Home
+          </a>
+          <span>/</span>
+          <span class="hover:text-primary">Administration</span>
+          <span>/</span>
+          <span class="text-primary font-bold">User Management Console</span>
+        </nav>
+        <div class="hidden sm:flex items-center gap-space-xs text-secondary font-label-sm">
+          <span class="material-symbols-outlined text-[16px] text-[#8c3b24]">shield</span>
+          <span id="header-user-status">Primary Admin Active</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Section -->
+    <section class="w-full py-space-md">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline-lg text-2xl sm:text-3xl text-primary font-bold">Institutional User Management</h1>
+            <p class="font-body-sm text-secondary mt-1">
+              Create and manage authorized credentials for Academic staff and Administrative personnel.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="export-users-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-[#dbc1ba] text-primary hover:bg-surface-container-low flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              <span>Export Users (JSON)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Workspace -->
+    <section class="w-full">
+      <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop space-y-6">
+
+        <!-- Quick Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-[#dbc1ba]/50 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs text-secondary font-semibold uppercase tracking-wider">Total Registered</p>
+              <h3 class="text-2xl font-bold text-primary mt-1" id="stat-total">1</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-primary-fixed/40 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[28px]">groups</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-[#dbc1ba]/50 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs text-secondary font-semibold uppercase tracking-wider">Academic Users</p>
+              <h3 class="text-2xl font-bold text-[#8c3b24] mt-1" id="stat-academic">0</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-[#ffdbd1]/50 flex items-center justify-center text-[#8c3b24]">
+              <span class="material-symbols-outlined text-[28px]">school</span>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-[#dbc1ba]/50 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs text-secondary font-semibold uppercase tracking-wider">Administrative Users</p>
+              <h3 class="text-2xl font-bold text-[#593400] mt-1" id="stat-administrative">1</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-tertiary-fixed/50 flex items-center justify-center text-[#593400]">
+              <span class="material-symbols-outlined text-[28px]">admin_panel_settings</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create User Form Card -->
+        <div class="bg-white p-6 rounded-2xl border border-[#dbc1ba]/60 shadow-sm">
+          <div class="flex items-center gap-2 pb-4 border-b border-[#dbc1ba]/30">
+            <span class="material-symbols-outlined text-[#8c3b24] text-[24px]">person_add</span>
+            <h2 class="font-headline-sm text-lg font-bold text-primary">Create New User Account</h2>
+          </div>
+
+          <!-- Alert notification -->
+          <div id="form-alert" class="hidden mt-4 p-3 rounded-lg text-xs flex items-center gap-2"></div>
+
+          <form id="create-user-form" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <!-- Full Name / Designation -->
+            <div>
+              <label for="new-user-name" class="block text-xs font-bold text-[#55433e] uppercase tracking-wider mb-1">Full Name / Designation *</label>
+              <input type="text" id="new-user-name" required placeholder="e.g. Dr. Rajesh Kumar (Lecturer)"
+                class="w-full px-3 py-2 bg-[#fdf9f4] border border-[#dbc1ba] rounded-lg text-sm text-on-surface focus:outline-none focus:border-[#8c3b24] focus:ring-1 focus:ring-[#8c3b24]">
+            </div>
+
+            <!-- User ID -->
+            <div>
+              <label for="new-user-id" class="block text-xs font-bold text-[#55433e] uppercase tracking-wider mb-1">User ID (Unique Username) *</label>
+              <input type="text" id="new-user-id" required placeholder="e.g. rajesh.academic"
+                class="w-full px-3 py-2 bg-[#fdf9f4] border border-[#dbc1ba] rounded-lg text-sm text-on-surface focus:outline-none focus:border-[#8c3b24] focus:ring-1 focus:ring-[#8c3b24]">
+            </div>
+
+            <!-- User Category -->
+            <div>
+              <label for="new-user-role" class="block text-xs font-bold text-[#55433e] uppercase tracking-wider mb-1">User Category *</label>
+              <select id="new-user-role" required
+                class="w-full px-3 py-2 bg-[#fdf9f4] border border-[#dbc1ba] rounded-lg text-sm text-on-surface focus:outline-none focus:border-[#8c3b24] focus:ring-1 focus:ring-[#8c3b24]">
+                <option value="academic">Academic User (Database Access)</option>
+                <option value="administrative">Administrative User (Admin Portal)</option>
+              </select>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="new-user-password" class="text-xs font-bold text-[#55433e] uppercase tracking-wider">Password *</label>
+                <button type="button" id="btn-generate-pwd" class="text-[11px] text-[#8c3b24] hover:underline font-semibold flex items-center gap-0.5">
+                  <span class="material-symbols-outlined text-[13px]">key</span>Generate
+                </button>
+              </div>
+              <div class="relative flex items-center">
+                <input type="text" id="new-user-password" required minlength="6" placeholder="Min 6 characters"
+                  class="w-full px-3 py-2 bg-[#fdf9f4] border border-[#dbc1ba] rounded-lg text-sm text-on-surface focus:outline-none focus:border-[#8c3b24] focus:ring-1 focus:ring-[#8c3b24]">
+              </div>
+            </div>
+
+            <!-- Submit Button (Spans full on mobile, or 4th column) -->
+            <div class="md:col-span-2 lg:col-span-4 flex justify-end pt-2">
+              <button type="submit" id="btn-create-user"
+                class="px-6 py-2.5 bg-[#6e2510] hover:bg-[#8c3b24] text-white font-semibold rounded-lg text-sm shadow transition-all flex items-center gap-2 cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>Create User Account</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Registered Users Table -->
+        <div class="bg-white rounded-2xl border border-[#dbc1ba]/60 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-[#dbc1ba]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#8c3b24] text-[22px]">manage_accounts</span>
+              <h2 class="font-headline-sm text-lg font-bold text-primary">Registered Users Directory</h2>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2.5 text-secondary text-[16px]">search</span>
+              <input type="text" id="users-search" placeholder="Search by name, ID, category..."
+                class="pl-8 pr-3 py-1.5 bg-[#fdf9f4] border border-[#dbc1ba] rounded-lg text-xs text-on-surface focus:outline-none focus:border-[#8c3b24] w-64">
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-surface-container-low text-xs uppercase tracking-wider text-secondary font-bold border-b border-[#dbc1ba]/40">
+                <tr>
+                  <th class="px-5 py-3 text-left">Full Name / Designation</th>
+                  <th class="px-5 py-3 text-left">User ID</th>
+                  <th class="px-5 py-3 text-left">Category / Role</th>
+                  <th class="px-5 py-3 text-left">Created Date</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody" class="divide-y divide-[#dbc1ba]/20">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Reset Password Modal -->
+  <div id="reset-pwd-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#dbc1ba] space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-primary text-base">Reset User Password</h3>
+        <button id="close-reset-modal" class="text-secondary hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="text-xs text-secondary">Set a new password for <strong id="reset-target-user" class="text-[#6e2510]"></strong>:</p>
+      <input type="text" id="modal-new-password" placeholder="New Password (min 6 chars)"
+        class="w-full px-3 py-2 bg-[#fdf9f4] border border-[#dbc1ba] rounded-lg text-sm focus:outline-none focus:border-[#8c3b24]">
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancel-reset-btn" class="px-3 py-1.5 rounded-lg border border-[#dbc1ba] text-xs font-semibold hover:bg-surface-container-low">Cancel</button>
+        <button id="confirm-reset-btn" class="px-4 py-1.5 rounded-lg bg-[#6e2510] hover:bg-[#8c3b24] text-white text-xs font-semibold">Save Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-inverse-surface text-inverse-on-surface py-6 text-xs">
+    <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin-desktop text-center text-inverse-on-surface/80">
+      &copy; 2026 Archaeological Survey of India (ASI), Ministry of Culture, Government of India. All Rights Reserved.
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      // 1. Wait for Auth
+      function waitForAuth() {
+        return new Promise(resolve => {
+          const check = () => {
+            if (window.IoAAuth && typeof window.IoAAuth.getCurrentUser === 'function') {
+              resolve(window.IoAAuth);
+            } else {
+              setTimeout(check, 60);
+            }
+          };
+          check();
+        });
+      }
+
+      const auth = await waitForAuth();
+
+      // 2. Route Protection: Only main_admin (or authorized administrative users)
+      if (!auth.isLoggedIn()) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const currentUser = auth.getCurrentUser();
+      if (currentUser.role !== 'main_admin' && currentUser.role !== 'administrative') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Update header status text
+      const statusEl = document.getElementById('header-user-status');
+      if (statusEl) {
+        statusEl.textContent = `${currentUser.name} (${currentUser.role === 'main_admin' ? 'Primary Admin' : 'Admin Staff'})`;
+      }
+
+      // 3. UI References
+      const form = document.getElementById('create-user-form');
+      const alertBox = document.getElementById('form-alert');
+      const generatePwdBtn = document.getElementById('btn-generate-pwd');
+      const searchInput = document.getElementById('users-search');
+      const tbody = document.getElementById('users-tbody');
+      const exportBtn = document.getElementById('export-users-btn');
+
+      // Modal references
+      const resetModal = document.getElementById('reset-pwd-modal');
+      const resetTargetEl = document.getElementById('reset-target-user');
+      const modalPwdInput = document.getElementById('modal-new-password');
+      const confirmResetBtn = document.getElementById('confirm-reset-btn');
+      const cancelResetBtn = document.getElementById('cancel-reset-btn');
+      const closeResetBtn = document.getElementById('close-reset-modal');
+      let targetUserIdForReset = null;
+
+      function showAlert(msg, isSuccess = true) {
+        alertBox.className = isSuccess
+          ? 'mt-4 p-3 rounded-lg text-xs flex items-center gap-2 bg-[#d4edda] text-[#155724] border border-[#c3e6cb]'
+          : 'mt-4 p-3 rounded-lg text-xs flex items-center gap-2 bg-[#ffdad6] text-[#93000a] border border-[#ba1a1a]/30';
+        alertBox.innerHTML = `
+          <span class="material-symbols-outlined text-[18px]">${isSuccess ? 'check_circle' : 'error'}</span>
+          <span>${msg}</span>
+        `;
+        alertBox.classList.remove('hidden');
+        setTimeout(() => alertBox.classList.add('hidden'), 5000);
+      }
+
+      // 4. Generate Password button
+      generatePwdBtn.addEventListener('click', () => {
+        const pwd = auth.generatePassword(10);
+        document.getElementById('new-user-password').value = pwd;
+      });
+
+      // 5. Render Users Table & Stats
+      function renderTable(searchTerm = '') {
+        const users = auth.getUsers();
+        const term = searchTerm.trim().toLowerCase();
+
+        // Update stats
+        document.getElementById('stat-total').textContent = users.length;
+        document.getElementById('stat-academic').textContent = users.filter(u => u.role === 'academic').length;
+        document.getElementById('stat-administrative').textContent = users.filter(u => u.role === 'administrative' || u.role === 'main_admin').length;
+
+        const filtered = users.filter(u => {
+          if (!term) return true;
+          return (u.name || '').toLowerCase().includes(term) ||
+                 (u.userId || '').toLowerCase().includes(term) ||
+                 (u.role || '').toLowerCase().includes(term);
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="px-5 py-8 text-center text-secondary text-xs">
+                No user accounts found matching your query.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(u => {
+          const isPrimaryAdmin = u.userId.toLowerCase() === 'admin.ioa';
+          let roleBadge = '';
+          if (u.role === 'main_admin') {
+            roleBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#6e2510] text-white">Primary Administrator</span>';
+          } else if (u.role === 'administrative') {
+            roleBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#ece0db] text-[#55433e]">Administrative</span>';
+          } else {
+            roleBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#ffdbd1] text-[#8c3b24]">Academic</span>';
+          }
+
+          const createdDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', {
+            year: 'numeric', month: 'short', day: 'numeric'
+          }) : 'System Default';
+
+          return `
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-5 py-3 font-semibold text-on-surface">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-secondary">person</span>
+                  <span>${u.name}</span>
+                </div>
+              </td>
+              <td class="px-5 py-3 font-mono text-xs text-primary font-semibold">${u.userId}</td>
+              <td class="px-5 py-3">${roleBadge}</td>
+              <td class="px-5 py-3 text-secondary text-xs">${createdDate}</td>
+              <td class="px-5 py-3 text-right space-x-1">
+                ${currentUser.role === 'main_admin' ? `
+                  <button data-action="reset" data-userid="${u.userId}" class="px-2.5 py-1 text-xs font-semibold rounded bg-white border border-[#dbc1ba] hover:bg-surface-container-low text-secondary hover:text-primary transition-colors cursor-pointer" title="Reset Password">
+                    Reset Pwd
+                  </button>
+                  ${!isPrimaryAdmin ? `
+                    <button data-action="delete" data-userid="${u.userId}" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#ffdad6]/60 border border-[#ba1a1a]/30 hover:bg-[#ffdad6] text-[#ba1a1a] transition-colors cursor-pointer" title="Delete User">
+                      Delete
+                    </button>
+                  ` : ''}
+                ` : '<span class="text-xs text-secondary italic">View Only</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Initial Render
+      renderTable();
+
+      // Search filter
+      searchInput.addEventListener('input', (e) => {
+        renderTable(e.target.value);
+      });
+
+      // 6. Handle Form Submit (Create User)
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-user-name').value;
+        const uid = document.getElementById('new-user-id').value;
+        const role = document.getElementById('new-user-role').value;
+        const pwd = document.getElementById('new-user-password').value;
+
+        const res = await auth.createUser(name, uid, pwd, role);
+        if (res.success) {
+          showAlert(`User "${name}" (${uid}) created successfully!`);
+          form.reset();
+          renderTable();
+        } else {
+          showAlert(res.error, false);
+        }
+      });
+
+      // 7. Table Delegated Actions (Delete & Reset)
+      tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const userId = btn.dataset.userid;
+
+        if (action === 'delete') {
+          if (confirm(`Are you sure you want to permanently delete user account "${userId}"?`)) {
+            const res = auth.deleteUser(userId);
+            if (res.success) {
+              showAlert(`User account "${userId}" has been deleted.`);
+              renderTable(searchInput.value);
+            } else {
+              showAlert(res.error, false);
+            }
+          }
+        } else if (action === 'reset') {
+          targetUserIdForReset = userId;
+          resetTargetEl.textContent = userId;
+          modalPwdInput.value = auth.generatePassword(10);
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        }
+      });
+
+      // Reset Modal actions
+      function closeModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        targetUserIdForReset = null;
+      }
+      closeResetBtn.addEventListener('click', closeModal);
+      cancelResetBtn.addEventListener('click', closeModal);
+
+      confirmResetBtn.addEventListener('click', async () => {
+        if (!targetUserIdForReset) return;
+        const newPwd = modalPwdInput.value.trim();
+        if (newPwd.length < 6) {
+          alert('Password must be at least 6 characters.');
+          return;
+        }
+
+        const res = await auth.resetPassword(targetUserIdForReset, newPwd);
+        if (res.success) {
+          showAlert(`Password for "${targetUserIdForReset}" reset successfully to: ${newPwd}`);
+          closeModal();
+        } else {
+          alert(res.error || 'Failed to reset password.');
+        }
+      });
+
+      // 8. Export Users JSON
+      exportBtn.addEventListener('click', () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(auth.exportUsers());
+        const dlAnchor = document.createElement('a');
+        dlAnchor.setAttribute("href", dataStr);
+        dlAnchor.setAttribute("download", `ioa_users_backup_${new Date().toISOString().slice(0, 10)}.json`);
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+      });
+    });
+  </script>
+</body>
+</html>
