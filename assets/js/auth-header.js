@@ -144,14 +144,6 @@
 
     // Tabs for main_admin or administrative
     if (user.role === 'main_admin' || user.role === 'administrative') {
-      const createUsersTab = createTab(
-        prefix + 'create-users.html',
-        isHindi ? 'उपयोगकर्ता' : 'Create Users',
-        'person_add',
-        'ioa-nav-create-users'
-      );
-      nav.appendChild(createUsersTab);
-
       const dashboardUrl = (user.role === 'administrative') 
         ? prefix + 'administrative-portal.html' 
         : prefix + 'create-users.html';
@@ -194,11 +186,15 @@
       divider.appendChild(heading);
 
       if (user.role === 'main_admin' || user.role === 'administrative') {
-        const createUsersLink = document.createElement('a');
-        createUsersLink.href = prefix + 'create-users.html';
-        createUsersLink.className = 'mobile-nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#1c1c19] hover:bg-[#f1ede8] hover:text-[#6e2510]';
-        createUsersLink.innerHTML = `<span class="material-symbols-outlined text-[20px] text-[#8c3b24]">person_add</span><span>${isHindi ? 'उपयोगकर्ता प्रबंधन' : 'Create Users'}</span>`;
-        divider.appendChild(createUsersLink);
+        const dashboardUrl = (user.role === 'administrative') 
+          ? prefix + 'administrative-portal.html' 
+          : prefix + 'create-users.html';
+
+        const dashboardLink = document.createElement('a');
+        dashboardLink.href = dashboardUrl;
+        dashboardLink.className = 'mobile-nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#1c1c19] hover:bg-[#f1ede8] hover:text-[#6e2510]';
+        dashboardLink.innerHTML = `<span class="material-symbols-outlined text-[20px] text-[#8c3b24]">dashboard</span><span>${isHindi ? 'डैशबोर्ड' : 'Dashboard'}</span>`;
+        divider.appendChild(dashboardLink);
       }
 
       if (user.role === 'academic' || user.role === 'main_admin') {
