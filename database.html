@@ -238,12 +238,6 @@
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <!-- Hidden file input for Excel upload -->
-            <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="hidden">
-            <button id="btn-upload-excel" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-[#dbc1ba] text-primary hover:bg-surface-container-low flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
-              <span class="material-symbols-outlined text-[16px]">upload_file</span>
-              <span>Upload / Preview Excel (.xlsx)</span>
-            </button>
             <button id="btn-download-excel" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#6e2510] hover:bg-[#8c3b24] text-white flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
               <span class="material-symbols-outlined text-[16px]">download</span>
               <span>Download Source Excel</span>
@@ -403,8 +397,6 @@
       const counterEl = document.getElementById('record-counter');
       const clearFiltersBtn = document.getElementById('btn-clear-filters');
       const downloadBtn = document.getElementById('btn-download-excel');
-      const uploadBtn = document.getElementById('btn-upload-excel');
-      const fileInput = document.getElementById('excel-file-input');
 
       // 4. Load Excel Sheet
       async function loadExcelForTab(tabKey) {
@@ -583,26 +575,6 @@
         a.remove();
       });
 
-      // 10. Upload / Preview Updated Excel
-      uploadBtn.addEventListener('click', () => {
-        fileInput.click();
-      });
-
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        tabTitleEl.textContent = `Preview: ${file.name}`;
-        loadingEl.classList.remove('hidden');
-        contentEl.classList.add('hidden');
-
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          const data = new Uint8Array(evt.target.result);
-          parseAndDisplayExcel(data);
-        };
-        reader.readAsArrayBuffer(file);
-      });
 
       // Load initial tab
       loadExcelForTab('students');
