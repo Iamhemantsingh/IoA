@@ -12,6 +12,7 @@
   const DEFAULT_ADMIN = {
     userId: 'admin.ioa',
     name: 'Primary Administrator',
+    designation: 'Directorate Head / System Administrator',
     role: 'main_admin',
     createdAt: '2026-01-01T00:00:00.000Z',
     createdBy: 'system'
@@ -47,9 +48,9 @@
      */
     init: async function() {
       let users = this.getUsers();
-      let adminExists = users.some(u => u.userId.toLowerCase() === DEFAULT_ADMIN.userId.toLowerCase());
+      let adminIndex = users.findIndex(u => u.userId.toLowerCase() === DEFAULT_ADMIN.userId.toLowerCase());
       
-      if (!adminExists) {
+      if (adminIndex === -1) {
         const adminHash = await computeHash('IoA@Admin2026');
         const defaultAdminUser = {
           ...DEFAULT_ADMIN,
@@ -57,6 +58,12 @@
         };
         users.unshift(defaultAdminUser);
         localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+      } else {
+        // Ensure designation exists on default admin
+        if (!users[adminIndex].designation) {
+          users[adminIndex].designation = DEFAULT_ADMIN.designation;
+          localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+        }
       }
       return true;
     },
@@ -72,6 +79,15 @@
         console.error('Error reading users DB:', e);
         return [];
       }
+    },
+
+    /**
+     * Get user by ID
+     */
+    getUserById: function(userId) {
+      if (!userId) return null;
+      const users = this.getUsers();
+      return users.find(u => u.userId.toLowerCase() === userId.trim().toLowerCase()) || null;
     },
 
     /**
@@ -128,6 +144,7 @@
       const sessionData = {
         userId: user.userId,
         name: user.name,
+        designation: user.designation || '',
         role: user.role,
         loginTime: new Date().toISOString()
       };
@@ -150,23 +167,35 @@
 
     /**
      * Create a new user (admin privilege)
+     * Supports both signature:
+     * createUser(fullName, designation, userId, password, role)
+     * and fallback (fullName, userId, password, role)
      */
-    createUser: async function(fullName, userId, password, role) {
+    createUser: async function(fullName, designation, userId, password, role) {
       const currentUser = this.getCurrentUser();
       if (!currentUser || (currentUser.role !== 'main_admin' && currentUser.role !== 'administrative')) {
         return { success: false, error: 'Unauthorized: Administrator privileges required.' };
       }
 
+      // Handle 4-arg signature if designation was omitted
+      if (role === undefined && password !== undefined) {
+        role = password;
+        password = userId;
+        userId = designation;
+        designation = '';
+      }
+
       const cleanName = (fullName || '').trim();
+      const cleanDesignation = (designation || '').trim();
       const cleanId = (userId || '').trim().toLowerCase();
       const cleanRole = (role || '').trim();
 
       if (!cleanName || !cleanId || !password || !cleanRole) {
-        return { success: false, error: 'All fields are mandatory.' };
+        return { success: false, error: 'Full Name, User ID, Password, and Category are required.' };
       }
 
       if (!['academic', 'administrative'].includes(cleanRole)) {
-        return { success: false, error: 'Role must be either Academic or Administrative.' };
+        return { success: false, error: 'Category must be either Academic or Administrative.' };
       }
 
       if (password.length < 6) {
@@ -182,6 +211,7 @@
       const newUser = {
         userId: cleanId,
         name: cleanName,
+        designation: cleanDesignation || 'Officer / Faculty',
         passwordHash: passwordHash,
         role: cleanRole,
         createdAt: new Date().toISOString(),
@@ -191,6 +221,98 @@
       users.push(newUser);
       localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
       return { success: true, user: newUser };
+    },
+
+    /**
+     * Update user details (admin privilege)
+     * Allows editing: name, designation, role/category, userId, and password (optional)
+     */
+    updateUser: async function(originalUserId, updatedData) {
+      const currentUser = this.getCurrentUser();
+      if (!currentUser || (currentUser.role !== 'main_admin' && currentUser.role !== 'administrative')) {
+        return { success: false, error: 'Unauthorized: Administrator privileges required.' };
+      }
+
+      if (!originalUserId || !updatedData) {
+        return { success: false, error: 'User identification and update data are required.' };
+      }
+
+      const cleanOriginalId = originalUserId.trim().toLowerCase();
+      const users = this.getUsers();
+      const userIndex = users.findIndex(u => u.userId.toLowerCase() === cleanOriginalId);
+
+      if (userIndex === -1) {
+        return { success: false, error: 'User not found in registry.' };
+      }
+
+      const user = users[userIndex];
+      const isDefaultAdmin = cleanOriginalId === DEFAULT_ADMIN.userId.toLowerCase();
+
+      // Validate new User ID if changed
+      let newId = user.userId;
+      if (updatedData.userId) {
+        const cleanNewId = updatedData.userId.trim().toLowerCase();
+        if (cleanNewId !== cleanOriginalId) {
+          if (isDefaultAdmin) {
+            return { success: false, error: 'Primary Administrator User ID cannot be modified.' };
+          }
+          if (users.some(u => u.userId.toLowerCase() === cleanNewId)) {
+            return { success: false, error: 'The new User ID is already taken.' };
+          }
+          newId = cleanNewId;
+        }
+      }
+
+      // Update name
+      if (updatedData.name !== undefined) {
+        const cleanName = updatedData.name.trim();
+        if (!cleanName) return { success: false, error: 'Full Name cannot be empty.' };
+        user.name = cleanName;
+      }
+
+      // Update designation
+      if (updatedData.designation !== undefined) {
+        user.designation = updatedData.designation.trim();
+      }
+
+      // Update category / role
+      if (updatedData.role !== undefined && !isDefaultAdmin) {
+        if (!['academic', 'administrative'].includes(updatedData.role)) {
+          return { success: false, error: 'Invalid user category.' };
+        }
+        user.role = updatedData.role;
+      }
+
+      // Update password if provided
+      if (updatedData.password && updatedData.password.trim()) {
+        const pwd = updatedData.password.trim();
+        if (pwd.length < 6) {
+          return { success: false, error: 'Password must be at least 6 characters long.' };
+        }
+        user.passwordHash = await computeHash(pwd);
+      }
+
+      user.userId = newId;
+      user.updatedAt = new Date().toISOString();
+      user.updatedBy = currentUser.userId;
+
+      users[userIndex] = user;
+      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+
+      // Update current session if the active user was updated
+      if (currentUser.userId.toLowerCase() === cleanOriginalId) {
+        const newSession = {
+          ...currentUser,
+          userId: user.userId,
+          name: user.name,
+          designation: user.designation,
+          role: user.role
+        };
+        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(newSession));
+        sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(newSession));
+      }
+
+      return { success: true, user: user };
     },
 
     /**
@@ -224,8 +346,8 @@
      */
     resetPassword: async function(userId, newPassword) {
       const currentUser = this.getCurrentUser();
-      if (!currentUser || currentUser.role !== 'main_admin') {
-        return { success: false, error: 'Unauthorized: Only Primary Administrator can reset passwords.' };
+      if (!currentUser || (currentUser.role !== 'main_admin' && currentUser.role !== 'administrative')) {
+        return { success: false, error: 'Unauthorized: Administrator privileges required.' };
       }
 
       if (!newPassword || newPassword.length < 6) {
