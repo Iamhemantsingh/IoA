@@ -325,6 +325,15 @@
         }
       });
 
+      const categoryHindiMap = {
+        'Campus': 'परिसर (Campus)',
+        'Foundation Day': 'स्थापना दिवस (Foundation Day)',
+        'ITP Batch 1 Conclusion': 'आईटीपी बैच 1 समापन (ITP Batch 1)',
+        'ITP Batch 2 Inaugration': 'आईटीपी बैच 2 उद्घाटन (ITP Batch 2)',
+        'ITP Batch 3 Inaugration': 'आईटीपी बैच 3 उद्घाटन (ITP Batch 3)',
+        'Swachhta Divas': 'स्वच्छता दिवस (Swachhta Divas)'
+      };
+
       // Render gallery cards - NO image names or filenames visible
       function renderGallery() {
         const filtered = currentImages.filter(img => {
@@ -347,7 +356,7 @@
                data-idx="${idx}">
             <div class="relative h-56 bg-surface-container overflow-hidden">
               <img alt="${item.category || 'दीर्घा छवि'}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="${item.src}">
-              <span class="absolute top-3 left-3 bg-primary text-on-primary font-label-sm text-label-sm px-space-xs py-space-xxs rounded uppercase shadow-sm">${item.category}</span>
+              <span class="absolute top-3 left-3 bg-primary text-on-primary font-label-sm text-label-sm px-space-xs py-space-xxs rounded uppercase shadow-sm">${categoryHindiMap[item.category] || item.category}</span>
             </div>
             <div class="p-space-sm px-space-md flex items-center justify-between text-body-sm bg-white/50 border-t border-[#8c3b24]/10">
               <span class="font-label-sm text-label-sm text-secondary flex items-center gap-space-xxs">
@@ -378,7 +387,7 @@
           const count = images.filter(img => img.category === cat).length;
           const isActive = activeFilter === cat;
           html += `
-            <button class="filter-btn ${isActive ? 'active bg-primary-container text-on-primary' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'} px-space-sm py-space-xxs rounded-lg transition-colors" data-filter="${cat}">${cat} (${count})</button>
+            <button class="filter-btn ${isActive ? 'active bg-primary-container text-on-primary' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'} px-space-sm py-space-xxs rounded-lg transition-colors" data-filter="${cat}">${categoryHindiMap[cat] || cat} (${count})</button>
           `;
         });
 
