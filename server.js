@@ -28,6 +28,9 @@ const ALLOWED_DOC_EXTS = new Set(['.pdf', '.docx', '.doc', '.xlsx', '.xls', '.zi
 
 // Helper to convert filename/foldername to readable title
 function formatTitle(name) {
+  if (name.toLowerCase() === 'reject.pdf' || name.toLowerCase() === 'reject') {
+    return 'List of Rejected Candidates for PGDA batch 2027 entrance Exam';
+  }
   const nameWithoutExt = path.parse(name).name;
   return nameWithoutExt
     .replace(/[-_]+/g, ' ')
